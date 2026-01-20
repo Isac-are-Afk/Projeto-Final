@@ -1,0 +1,32 @@
+--create or replace function atualizar_saldo_aposta() significa criar uma funcao para atualizar o saldo do usuario apos o resultado de uma aposta narratativa ser decidido
+--RETURNS TRIGGER AS $$ significa que essa funcao sera chamada por um trigger
+--DECLARE significa declarar variaveis que serao usadas dentro da funcao
+--    saldo_antigo NUMERIC(12,2); significa declarar a variavel saldo_antigo do tipo numerico com 12 digitos no total e 2 digitos decimais
+--    saldo_novo NUMERIC(12,2); significa declarar a variavel saldo_novo do tipo numerico com 12 digitos no total e 2 digitos decimais
+--BEGIN significa iniciar o bloco de codigo da funcao assim que a funcao for chamada
+--    SELECT saldo INTO saldo_antigo significa selecionar o saldo atual do usuario e armazenar na variavel saldo antigo
+--from usuarios significa que estamos selecionando o saldo da tabela usuarios
+--WHERE id_usuario = NEW.id_usuario; significa que estamos selecionando o saldo do usuario cujo id_usuario corresponde ao id_usuario do novo registro que esta sendo inserido ou atualizado
+--    IF NEW.resultado = 'vitoria' THEN significa que se o resultado da aposta for vitoria, entao
+--        saldo_novo := saldo_antigo + NEW.premio; significa que o novo saldo sera o saldo antigo mais o premio da aposta
+--    ELSIF NEW.resultado = 'derrota' THEN significa que se o resultado da aposta for derrota, entao
+--        saldo_novo := saldo_antigo - NEW.valor; significa que o novo saldo sera
+--ELSE significa senao
+--        RETURN NEW; -- Se ainda está pendente, não faz nada significa que se o resultado da aposta ainda estiver pendente, entao nao faz nada e retorna o novo registro sem alterar o saldo
+
+--update usuarios significa sempre atualizar a tabela usuarios
+--SET saldo = saldo_novo significa definir o saldo do usuario como o novo saldo calculado ou alterado
+--WHERE id_usuario = NEW.id_usuario; significa que estamos atualizando o saldo do usuario cujo id_usuario corresponde ao id_usuario do novo registro que esta sendo inserido ou atualizado
+
+--insert into historico_saldo (id_usuario, saldo_anterior, saldo_atual, motivo) significa inserir um novo registro na tabela  historico_saldo com os campos id_usuario, saldo_anterior, saldo_atual e motivo
+--VALUES (NEW.id_usuario, saldo_antigo, saldo_novo, 'Resultado de aposta narrativa'); significa que os valores a serem inseridos nos campos serao o id_usuario do novo registro, o saldo antigo, o novo saldo e o motivo sera 'Resultado de aposta narrativa'
+--    RETURN NEW; significa retornar o novo registro apos a funcao ser executada
+--END; significa o fim do bloco de codigo da funcao
+
+--$$ LANGUAGE plpgsql; significa que a linguagem usada para escrever essa funcao e a plpgsql (ai a funcao eu ja nao sei pow:V)
+--create trigger, significa criar um trigger que sera executado apos uma acao na tabela apostas_narrativas
+--trg_atualizar_saldo_aposta significa o nome do trigger que estamos criando
+--AFTER UPDATE OF resultado ON apostas_narrativas significa que o trigger sera executado apos uma atualizacao do campo resultado na tabela apostas_narrativas
+--FOR EACH ROW significa que o trigger sera executado para cada linha que for atualizada na tabela apostas_narrativas
+--EXECUTE FUNCTION atualizar_saldo_aposta(); significa que o trigger ira executar a funcao atualizar_saldo_aposta que criamos anteriormente
+-- trigger feito para deixar mais pratico a atualização do saldo dos usuários apos o resultado das apostas narrativas serem decididas.
